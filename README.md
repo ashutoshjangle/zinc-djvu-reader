@@ -6,9 +6,17 @@ It is written in pure Rust and ships as one WebAssembly file, so the same plugin
 
 Decoding is done by [`djvu-rs`](https://crates.io/crates/djvu-rs) (MIT), a pure-Rust DjVu decoder written from the public DjVu v3 specification: IW44 wavelet images, JB2 text masks, colour layers, text layers, bookmarks, links and metadata. Single pages and bundled documents open; an indirect document (one book split over many files) does not, because Zinc hands the plugin one file, and the reader says so.
 
+## Download and install
+
+1. Download **`djvu-reader-0.1.0.znplugin`** from the [latest release](https://github.com/ashutoshjangle/zinc-djvu-reader/releases/latest).
+2. In Zinc, open **Settings › Plugins**, click **Install Plugin…** and pick the file.
+3. Make sure **DjVu Reader** is switched on. DjVu attachments now open in the reader.
+
+The same file works on Windows, macOS and Linux. It needs no permissions. It needs a Zinc version with document-format support, which is not in a Zinc release yet: see [Requirements](#requirements).
+
 ## Requirements
 
-- **Zinc with document-format support.** The plugin targets the `plugin-format` world (the `document-format` interface), which Zinc's desktop app needs in order to open other file types in its reader. That support is not in a Zinc release yet. Without it, Zinc refuses or ignores the plugin, and DjVu files keep opening in your default app.
+- **Zinc with document-format support.** The plugin targets the `plugin-format` world (the `document-format` interface): Zinc's desktop app needs that support to open other file types in its reader. It is not in a Zinc release yet (Zinc 0.4.15 and earlier lack it). Those versions accept the file but cannot open DjVu files with it: DjVu attachments keep opening in your default app.
 - To build: Rust with the `wasm32-wasip2` target.
 
 ## Build
@@ -20,20 +28,13 @@ cargo build --release --target wasm32-wasip2
 
 That writes `target/wasm32-wasip2/release/zinc_djvu_reader.wasm` (about 670 KB).
 
-## Install in Zinc
-
-Zinc installs a folder or a `.zplugin` file (a zip) holding `manifest.json` and `plugin.wasm`:
+## Package
 
 ```bash
-mkdir -p dist
-cp manifest.json dist/
-cp target/wasm32-wasip2/release/zinc_djvu_reader.wasm dist/plugin.wasm
-cd dist && zip ../djvu-reader-0.1.0.zplugin manifest.json plugin.wasm
+scripts/package.sh
 ```
 
-On Windows (PowerShell), make the same `dist` folder and run `Compress-Archive dist\* djvu-reader-0.1.0.zip`; Zinc accepts `.zip` too.
-
-Then in Zinc: **Settings › Plugins › Install Plugin…**, pick the `.zplugin` (or the `dist` folder), and make sure **DjVu Reader** is switched on.
+That builds the plugin and writes `dist/djvu-reader-<version>.znplugin`: a zip holding `manifest.json` (with the sha256 of `plugin.wasm` pinned, as Zinc's plugin tools do) and `plugin.wasm`. On Windows, run it from Git Bash or WSL, or zip `manifest.json` and the built `.wasm` (renamed `plugin.wasm`) yourself; Zinc also accepts `.zip` and a plain folder.
 
 ## Test
 
