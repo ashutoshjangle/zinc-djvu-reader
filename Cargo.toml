@@ -1,0 +1,27 @@
+[package]
+name = "zinc-djvu-reader"
+version = "0.1.0"
+repository = "https://github.com/ashutoshjangle/zinc-djvu-reader"
+edition = "2024"
+license = "Apache-2.0"
+description = "Opens DjVu files in Zinc's page reader (document-format plugin, pure Rust on djvu-rs)."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# Zinc's plugin SDK, copied from the Zinc repository (see vendor/zinc-plugin-api/README.md).
+zinc-plugin = { path = "vendor/zinc-plugin-api/sdk/rust", features = ["format"] }
+# Pure-Rust DjVu decoder (MIT, written from the public DjVu v3 specification). Only the decode surface.
+djvu-rs = { version = "=1.0.0-rc.2", default-features = false, features = ["std"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"
+
+# Keep this crate out of any parent workspace; the vendored SDK is a dependency, not a member.
+[workspace]
+exclude = ["vendor"]
